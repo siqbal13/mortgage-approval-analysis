@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An exploratory look at New Jersey mortgage denial data and model performance.">
+  <title>New Jersey mortgage denials | HMDA study</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>NJ / HMDA <span class="brand-year">2025</span></a>
+      <nav aria-label="Page sections">
+        <a href="#findings">Findings</a>
+        <a href="#models">Models</a>
+        <a href="#limits">Limits</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="page-title">
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span aria-hidden="true">✦</span> A DATA SCIENCE PORTFOLIO STUDY</p>
+          <h1 id="page-title">What is associated with <em>mortgage denials</em> in New Jersey?</h1>
+          <p class="hero-intro">A closer look at public mortgage data, the patterns it reveals, and what it cannot tell us.</p>
+          <a class="text-link" href="#findings">Explore the findings <span aria-hidden="true">↘</span></a>
+        </div>
+        <aside class="snapshot" aria-label="Exploration cohort at a glance">
+          <div class="snapshot-top"><span>THE DATA SNAPSHOT</span><span class="snapshot-dot" aria-hidden="true"></span></div>
+          <p class="snapshot-number">69,107</p>
+          <p class="snapshot-label">applications in the exploration cohort</p>
+          <div class="snapshot-divider"></div>
+          <div class="snapshot-stats">
+            <div><strong>5,973</strong><span>denied applications</span></div>
+            <div><strong>8.64%</strong><span>denial rate</span></div>
+          </div>
+          <p class="snapshot-note">2025 · New Jersey · home purchases<br>Originated or denied applications only</p>
+        </aside>
+      </div>
+      <div class="shell hero-footer">
+        <span>PUBLIC DATA, PRACTICAL CONTEXT</span>
+        <span class="hero-footer-line" aria-hidden="true"></span>
+        <span>01 / 04</span>
+      </div>
+    </section>
+
+    <section class="section findings" id="findings" aria-labelledby="findings-title">
+      <div class="shell">
+        <div class="section-heading">
+          <div><p class="eyebrow">01 / THE FINDINGS</p><h2 id="findings-title">Three patterns <em>worth a <span class="nowrap">closer look.</span></em></h2></div>
+          <p>These are observed differences—not explanations of why an individual application was denied.</p>
+        </div>
+        <div class="finding-grid">
+          <article class="finding-card">
+            <span class="card-index">01</span>
+            <p class="card-category">DEBT-TO-INCOME</p>
+            <h3>Denials rose sharply when debt-to-income passed 50%.</h3>
+            <div class="comparison"><strong>86.9%</strong><span>vs.</span><strong>4.8%</strong></div>
+            <p>Denied when the ratio was above 60% (1,492 applications), compared with 20% to under 30% (8,710 applications).</p>
+          </article>
+          <article class="finding-card pink-card">
+            <span class="card-index">02</span>
+            <p class="card-category">REPORTED INCOME</p>
+            <h3>Denial rates differed across reported income groups.</h3>
+            <div class="comparison"><strong>32.2%</strong><span>vs.</span><strong>6.0%</strong></div>
+            <p>Denied below $50,000 of reported income (1,591 applications), compared with $200,000 or more (22,098 applications).</p>
+          </article>
+          <article class="finding-card">
+            <span class="card-index">03</span>
+            <p class="card-category">LOAN-TO-VALUE</p>
+            <h3>Higher reported loan-to-value was associated with more denials.</h3>
+            <div class="comparison"><strong>14.3%</strong><span>vs.</span><strong>6.1%</strong></div>
+            <p>Denied at a ratio of 100% or more (3,594 applications), compared with below 60% (7,996 applications).</p>
+          </article>
+        </div>
+        <p class="section-footnote"><span aria-hidden="true">✳</span> Rates are denied applications divided by denied plus originated applications in each group.</p>
+      </div>
+    </section>
+
+    <section class="section model-section" id="models" aria-labelledby="models-title">
+      <div class="shell">
+        <div class="section-heading">
+          <div><p class="eyebrow">02 / THE MODEL COMPARISON</p><h2 id="models-title">A closer look at <em>prediction.</em></h2></div>
+          <p>Two approaches, with and without debt-to-income, compared on the same held-out test set.</p>
+        </div>
+        <div class="model-intro">
+          <p>The modeling cohort contains <strong>65,686 complete cases</strong>, including <strong>5,519 denials (8.40%)</strong>. It is smaller than the exploration cohort because applications missing debt-to-income, loan-to-value, or income were excluded.</p>
+          <span class="pill">TEST SET · 13,138 APPLICATIONS</span>
+        </div>
+        <p class="model-takeaway">Gradient boosting with debt-to-income performed best, though it still missed about 6 in 10 denials.</p>
+        <div class="model-grid">
+          <article class="model-card">
+            <div class="model-card-head"><div><p>LOGISTIC REGRESSION</p><h3>With debt-to-income</h3></div><span class="model-dot teal" aria-hidden="true"></span></div>
+            <dl class="metrics">
+              <div><dt>PR AUC</dt><dd data-result="logistic-with-pr">0.443</dd></div>
+              <div><dt>ROC AUC</dt><dd data-result="logistic-with-roc">0.761</dd></div>
+              <div><dt>Precision</dt><dd data-result="logistic-with-precision">0.534</dd></div>
+              <div><dt>Recall</dt><dd data-result="logistic-with-recall">0.365</dd></div>
+              <div><dt>Brier score</dt><dd data-result="logistic-with-brier">0.060</dd></div>
+            </dl>
+          </article>
+          <article class="model-card">
+            <div class="model-card-head"><div><p>LOGISTIC REGRESSION</p><h3>Without debt-to-income</h3></div><span class="model-dot teal-outline" aria-hidden="true"></span></div>
+            <dl class="metrics">
+              <div><dt>PR AUC</dt><dd data-result="logistic-without-pr">0.139</dd></div>
+              <div><dt>ROC AUC</dt><dd data-result="logistic-without-roc">0.645</dd></div>
+              <div><dt>Precision</dt><dd data-result="logistic-without-precision">0.148</dd></div>
+              <div><dt>Recall</dt><dd data-result="logistic-without-recall">0.315</dd></div>
+              <div><dt>Brier score</dt><dd data-result="logistic-without-brier">0.075</dd></div>
+            </dl>
+          </article>
+          <article class="model-card">
+            <div class="model-card-head"><div><p>GRADIENT BOOSTING</p><h3>With debt-to-income</h3></div><span class="model-dot rose" aria-hidden="true"></span></div>
+            <dl class="metrics">
+              <div><dt>PR AUC</dt><dd data-result="boosting-with-pr">0.511</dd></div>
+              <div><dt>ROC AUC</dt><dd data-result="boosting-with-roc">0.805</dd></div>
+              <div><dt>Precision</dt><dd data-result="boosting-with-precision">0.675</dd></div>
+              <div><dt>Recall</dt><dd data-result="boosting-with-recall">0.387</dd></div>
+              <div><dt>Brier score</dt><dd data-result="boosting-with-brier">0.054</dd></div>
+            </dl>
+          </article>
+          <article class="model-card">
+            <div class="model-card-head"><div><p>GRADIENT BOOSTING</p><h3>Without debt-to-income</h3></div><span class="model-dot rose-outline" aria-hidden="true"></span></div>
+            <dl class="metrics">
+              <div><dt>PR AUC</dt><dd data-result="boosting-without-pr">0.291</dd></div>
+              <div><dt>ROC AUC</dt><dd data-result="boosting-without-roc">0.739</dd></div>
+              <div><dt>Precision</dt><dd data-result="boosting-without-precision">0.327</dd></div>
+              <div><dt>Recall</dt><dd data-result="boosting-without-recall">0.302</dd></div>
+              <div><dt>Brier score</dt><dd data-result="boosting-without-brier">0.069</dd></div>
+            </dl>
+          </article>
+        </div>
+        <div class="baseline-note">
+          <p class="eyebrow">THE NO-SKILL REFERENCE</p>
+          <p>A baseline that gives every application the same risk score has PR AUC <strong data-result="baseline-pr">0.084</strong>, ROC AUC <strong data-result="baseline-roc">0.500</strong>, precision <strong data-result="baseline-precision">0.084</strong>, recall <strong data-result="baseline-recall">1.000</strong>, and Brier score <strong data-result="baseline-brier">0.077</strong>. Its selected threshold labels every case denied, so its perfect recall is not predictive skill.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section chart-section" aria-labelledby="chart-title">
+      <div class="shell chart-grid">
+        <div class="chart-copy">
+          <p class="eyebrow">03 / PRECISION &amp; RECALL</p>
+          <h2 id="chart-title">Reading the <em class="nowrap">trade-off.</em></h2>
+          <p>Precision asks: when the model predicts a denial, how often is it right? Recall asks: how many actual denials does it find?</p>
+          <p>The curves show the held-out test set. PR AUC summarizes each curve; higher is better. The no-skill line reflects the test-set denial rate.</p>
+          <p class="chart-context"><strong>DTI</strong> means debt-to-income. Solid lines use it; dashed lines omit it. Precision and recall in the cards use thresholds chosen on validation data, never the test set. Brier score measures probability error; lower is better.</p>
+        </div>
+        <figure class="chart-card">
+          <div class="chart-card-top"><span>HELD-OUT TEST SET</span></div>
+          <img src="assets/precision_recall.png" alt="Precision–recall curves for logistic regression and gradient boosting, each with and without debt-to-income, compared with a no-skill baseline. Models with debt-to-income have higher average precision.">
+          <figcaption>Curves use aggregate results only. The full comparison also includes a calibration review.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section limits-section" id="limits" aria-labelledby="limits-title">
+      <div class="shell limits-grid">
+        <div><p class="eyebrow">04 / THE IMPORTANT CONTEXT</p><h2 id="limits-title">What this study <em class="nowrap">cannot say.</em></h2></div>
+        <div class="limits-copy">
+          <p>These are associations, not proof of causation or discrimination. Public HMDA data does not include credit scores or all underwriting information, and it does not cover every application.</p>
+          <p>This study compares only originated and denied applications for first-lien, site-built, principal-residence home purchases with one to four units. Reverse mortgages, open-end credit lines, and business-purpose loans were excluded; exempt or unknown filter values were also excluded.</p>
+          <p>Some model fields may be available only during the credit decision, and county can act as a proxy for protected characteristics. A random same-year test does not establish performance for future years or new lenders.</p>
+          <div class="notice"><strong>Research only.</strong> This page is not a lending tool, approval calculator, or recommendation.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div><span class="footer-title">A question, not a verdict.</span><p>A public-data exploration of New Jersey mortgage decisions.</p></div>
+      <a href="https://ffiec.cfpb.gov/documentation/api/data-browser/">FFIEC Data Browser documentation <span aria-hidden="true">↗</span></a>
+    </div>
+  </footer>
+</body>
+</html>

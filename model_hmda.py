@@ -35,6 +35,8 @@ from explore_hmda import COUNTIES, filter_rows, load_data, special
 SEED = 42
 REPORT = ROOT / "modeling_findings.md"
 CHART = ROOT / "charts" / "model_evaluation.png"
+PRECISION_RECALL_CHART = ROOT / "site" / "assets" / "precision_recall.png"
+CALIBRATION_CHART = ROOT / "charts" / "calibration.png"
 REQUIRED = ("debt_to_income_ratio", "loan_to_value_ratio", "income")
 FEATURES = [
     "debt_to_income_ratio", "loan_to_value_ratio", "income", "loan_amount",
@@ -62,6 +64,20 @@ COLORS = {
     "Logistic regression without DTI": "#bf8700",
     "Gradient boosting with DTI": "#1a7f37",
     "Gradient boosting without DTI": "#cf222e",
+}
+SITE_COLORS = {
+    "No-skill baseline": "#4b5c57",
+    "Logistic regression with DTI": "#155e54",
+    "Logistic regression without DTI": "#155e54",
+    "Gradient boosting with DTI": "#97345d",
+    "Gradient boosting without DTI": "#97345d",
+}
+SITE_LABELS = {
+    "No-skill baseline": "No-skill baseline",
+    "Logistic regression with DTI": "Logistic · with DTI",
+    "Logistic regression without DTI": "Logistic · without DTI",
+    "Gradient boosting with DTI": "Boosting · with DTI",
+    "Gradient boosting without DTI": "Boosting · without DTI",
 }
 
 
@@ -281,6 +297,49 @@ def plot_results(results, target):
     figure.tight_layout()
     figure.savefig(CHART, dpi=150, bbox_inches="tight")
     plt.close(figure)
+    plot_portfolio_charts(results, target)
+
+
+def plot_portfolio_charts(results, target):
+    PRECISION_RECALL_CHART.parent.mkdir(parents=True, exist_ok=True)
+    CALIBRATION_CHART.parent.mkdir(exist_ok=True)
+    precision_figure, precision_ax = plt.subplots(figsize=(5.2, 6.7))
+    calibration_figure, calibration_ax = plt.subplots(figsize=(7, 6))
+    precision_ax.axhline(float(target.mean()), color=SITE_COLORS["No-skill baseline"],
+                        linestyle=":", linewidth=2.5, label=SITE_LABELS["No-skill baseline"])
+    calibration_ax.plot([0, 1], [0, 1], color="#4b5c57", linestyle=":",
+                        linewidth=2, label="Perfect calibration")
+    for name, result in results.items():
+        probability = result["probability"]
+        linestyle = "--" if "without DTI" in name else "-"
+        if name != "No-skill baseline":
+            precision, recall, _ = precision_recall_curve(target, probability)
+            precision_ax.step(recall, precision, where="post", color=SITE_COLORS[name],
+                              linestyle=linestyle, linewidth=2.5, label=SITE_LABELS[name])
+        bins = calibration_bins(target, probability)
+        calibration_ax.plot([item[2] for item in bins], [item[3] for item in bins],
+                            color=SITE_COLORS[name], linestyle=linestyle,
+                            marker="o", markersize=5, linewidth=2, label=SITE_LABELS[name])
+    precision_ax.set(xlim=(0, 1), ylim=(0, 1), xlabel="Recall", ylabel="Precision")
+    calibration_ax.set(xlim=(0, 1), ylim=(0, 1), xlabel="Mean predicted denial probability",
+                       ylabel="Observed denial rate")
+    for axis in (precision_ax, calibration_ax):
+        axis.grid(alpha=0.2)
+        axis.set_axisbelow(True)
+        axis.tick_params(labelsize=16)
+        axis.xaxis.label.set_size(18)
+        axis.yaxis.label.set_size(18)
+        for spine in axis.spines.values():
+            spine.set_color("#6e827b")
+    precision_ax.legend(fontsize=15, loc="upper center", bbox_to_anchor=(0.5, -0.22),
+                        frameon=False, ncol=1)
+    calibration_ax.legend(fontsize=11, loc="upper left", frameon=False)
+    precision_figure.tight_layout()
+    calibration_figure.tight_layout()
+    precision_figure.savefig(PRECISION_RECALL_CHART, dpi=200, bbox_inches="tight")
+    calibration_figure.savefig(CALIBRATION_CHART, dpi=180, bbox_inches="tight")
+    plt.close(precision_figure)
+    plt.close(calibration_figure)
 
 
 def percentage(n, total):

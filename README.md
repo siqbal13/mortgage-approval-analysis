@@ -78,7 +78,28 @@ baseline. Thresholds are chosen on training-only validation data; evaluation
 uses a separate held-out test set. See [modeling_findings.md](modeling_findings.md)
 and `charts/model_evaluation.png` for aggregate results.
 
+![Held-out calibration curves for the model comparison](charts/calibration.png)
+
+Some calibration bins contain very few applications, so their observed rates
+are unstable. The [modeling findings](modeling_findings.md) list each bin's count.
+
 This is a research comparison, not a lending or underwriting tool. Some fields
 may be available only during the credit decision, and county can proxy
 protected characteristics. Predictions and feature importance do not prove
 causation or discrimination.
+
+## Milestone 4: local results page
+
+The [static results page](site/index.html) presents aggregate 2025 findings
+and model results. From the repository root, preview it locally with:
+
+```sh
+python3 -m http.server 8765 --bind 127.0.0.1 --directory site
+```
+
+Open `http://127.0.0.1:8765/`. The server exposes only the `site/` directory,
+not the downloaded data. To reproduce the results and charts, run
+`python3 download_hmda.py`, install `requirements.txt`, then run
+`python3 explore_hmda.py` and `python3 model_hmda.py`. The fixed 2025 snapshot
+and cohort checks are described in the reports. This page is for research, not
+an approval calculator or lending tool.
