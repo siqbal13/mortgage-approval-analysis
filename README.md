@@ -1,7 +1,6 @@
 # New Jersey mortgage denial analysis
 
-Which factors are associated with mortgage denials in New Jersey? This
-portfolio project uses public 2025 Home Mortgage Disclosure Act (HMDA) data.
+Which factors are associated with mortgage denials in New Jersey? This project uses public 2025 Home Mortgage Disclosure Act (HMDA) data.
 
 ## Headline findings
 
