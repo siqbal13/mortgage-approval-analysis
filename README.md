@@ -51,3 +51,19 @@ information may also be unavailable. Missing, exempt, and not-applicable
 values have distinct meanings. Observed differences are **associations**, not
 proof of causation or discrimination; they cannot establish why any particular
 application was denied.
+
+## Milestone 2: exploration
+
+Install the free plotting dependency and generate the exploration report and
+charts from the existing local download:
+
+```sh
+python3 -m pip install -r requirements.txt
+python3 explore_hmda.py
+```
+
+See [exploration_findings.md](exploration_findings.md) for sequential filter
+counts, outcome-specific missingness, leakage flags, charts, and a separate
+demographic description. The script writes aggregate PNG charts to `charts/`;
+it does not export a filtered row-level dataset or fit a model. Race, ethnicity,
+sex, and age are not candidate model features.
