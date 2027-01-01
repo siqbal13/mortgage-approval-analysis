@@ -67,3 +67,18 @@ counts, outcome-specific missingness, leakage flags, charts, and a separate
 demographic description. The script writes aggregate PNG charts to `charts/`;
 it does not export a filtered row-level dataset or fit a model. Race, ethnicity,
 sex, and age are not candidate model features.
+
+## Milestone 3: model comparison
+
+After installing the requirements above and downloading the milestone 1 data,
+run `python3 model_hmda.py`. It starts with the milestone 2 cohort, reports
+complete-case exclusions, and compares logistic regression and gradient
+boosting with and without debt-to-income against a constant-prevalence
+baseline. Thresholds are chosen on training-only validation data; evaluation
+uses a separate held-out test set. See [modeling_findings.md](modeling_findings.md)
+and `charts/model_evaluation.png` for aggregate results.
+
+This is a research comparison, not a lending or underwriting tool. Some fields
+may be available only during the credit decision, and county can proxy
+protected characteristics. Predictions and feature importance do not prove
+causation or discrimination.
