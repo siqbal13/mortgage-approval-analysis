@@ -1,1 +1,53 @@
-# mortgage-approval-analysis
+# New Jersey mortgage denial analysis
+
+Which factors are associated with mortgage denials in New Jersey? This portfolio
+project uses public Home Mortgage Disclosure Act (HMDA) data. Milestone 1
+downloads and describes the data; it does not fit a model.
+
+## Data and scope
+
+- **2025** is the latest year listed in the [FFIEC Data Browser API documentation](https://ffiec.cfpb.gov/documentation/api/data-browser/).
+- The full cohort includes New Jersey home-purchase applications with action
+  1 (originated) or 3 (denied), across all lien, occupancy, loan and
+  construction types. Approved-but-not-accepted applications (action 2),
+  denied preapproval requests (action 7), and all other outcomes are excluded.
+- The denial rate is denied / (originated + denied), not the denial rate for
+  all applications. The 2025 Data Browser uses the snapshot dataset.
+- Initial download: **2027-01-01 UTC**. The precise download time for the
+  current summary appears in [data_summary.md](data_summary.md).
+
+## Reproduce
+
+Requires Python 3.8 or newer and an internet connection; no paid services or
+third-party packages are needed.
+
+```sh
+python3 download_hmda.py
+```
+
+The script calls the [official CSV endpoint](https://ffiec.cfpb.gov/documentation/api/data-browser/)
+with `years=2025`, `states=NJ`, `loan_purposes=1`, and `actions_taken=1,3`.
+It checks the resulting cohort and writes the downloaded CSV to
+`data/hmda_2025_nj_home_purchase.csv` and an aggregate report to
+[data_summary.md](data_summary.md). The entire `data/` directory is ignored
+by Git. Re-running downloads the source again and replaces the CSV and report;
+the report records that run's download time.
+
+The report includes subgroup counts and denial rates, field-level missingness
+and reporting codes, candidate-field descriptions, and leakage warnings. In
+particular, exclude the outcome, denial reasons, interest rate, rate spread,
+loan costs, purchaser type and other outcome-dependent fields from future
+predictors. Review all other fields for when they become available before
+modeling. See the [public LAR field definitions](https://ffiec.cfpb.gov/documentation/publications/loan-level-datasets/lar-data-fields/)
+and [2025 filing instructions](https://ffiec.cfpb.gov/documentation/fig/2025/overview)
+for definitions and codes.
+
+## Limits
+
+HMDA does not cover every lender or mortgage application, and this analysis
+excludes outcomes other than originated and denied. Public data redact actual
+credit scores and modify some fields to protect privacy; other underwriting
+information may also be unavailable. Missing, exempt, and not-applicable
+values have distinct meanings. Observed differences are **associations**, not
+proof of causation or discrimination; they cannot establish why any particular
+application was denied.
